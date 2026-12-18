@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BRAND — TOPIC Workshop Map</title>
+
+<!--
+  WORKSHOP ARTIFACT SKELETON — copy per workshop, edit the DATA MODEL only.
+  CHANGELOG
+  [1.0.0] 2026-07-04 — Skeleton created from approved Value Stream Map reference.
+  ASSUMPTIONS
+  1. Light theme default (projector use). (open)
+-->
+
+<style>
+  /* ===== TOKENS (Theme "Glass Map", see 23) ===== */
+  :root, [data-theme="dark"] {
+    --bg-deep:#0a0e1a; --bg-mid:#111827;
+    --bg-card:rgba(17,24,39,.85); --bg-glass:rgba(15,23,42,.6); --bg-glass-light:rgba(30,41,59,.45);
+    --border-subtle:rgba(99,102,241,.15); --border-glow:rgba(99,102,241,.35);
+    --accent-blue:#6366f1; --accent-cyan:#22d3ee; --accent-violet:#a78bfa;
+    --accent-green:#34d399; --accent-amber:#fbbf24; --accent-red:#f87171; --accent-teal:#2dd4bf;
+    --text-primary:#f1f5f9; --text-secondary:#94a3b8; --text-muted:#64748b;
+    --glow-blue:0 0 20px rgba(99,102,241,.30);
+    --radius-sm:6px; --radius-md:10px; --radius-lg:16px;
+    --tr-fast:.15s ease; --tr-med:.25s ease; --tr-slow:.4s cubic-bezier(.4,0,.2,1);
+    --topbar-h:64px;
+  }
+  [data-theme="light"] {
+    --bg-deep:#f4f6fb; --bg-mid:#ffffff;
+    --bg-card:rgba(255,255,255,.95); --bg-glass:rgba(241,245,249,.7); --bg-glass-light:rgba(226,232,240,.7);
+    --border-subtle:rgba(79,70,229,.18); --border-glow:rgba(79,70,229,.35);
+    --accent-blue:#4f46e5; --accent-cyan:#0891b2; --accent-violet:#7c3aed;
+    --accent-green:#059669; --accent-amber:#d97706; --accent-red:#dc2626; --accent-teal:#0d9488;
+    --text-primary:#0f172a; --text-secondary:#334155; --text-muted:#64748b;
+    --glow-blue:none;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { font-size:15px; }
+  body {
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--bg-deep);
+    background-image:radial-gradient(ellipse at 20% 0%, rgba(99,102,241,.08) 0%, transparent 60%),
+                     radial-gradient(ellipse at 80% 100%, rgba(34,211,238,.06) 0%, transparent 60%);
+    background-attachment:fixed;
+    color:var(--text-primary); min-height:100vh; -webkit-font-smoothing:antialiased;
+    transition:background var(--tr-slow), color var(--tr-slow);
+  }
+  button { font-family:inherit; cursor:pointer; }
+
+  /* ===== TOPBAR ===== */
+  .topbar { position:sticky; top:0; z-index:100; height:var(--topbar-h);
+    display:flex; align-items:center; gap:20px; padding:0 24px;
+    background:var(--bg-glass); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border-subtle); }
+  [data-theme="light"] .topbar { background:#fff; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .logo-wrap { background:#fff; border-radius:var(--radius-sm); padding:6px 10px; }
+  .logo { height:26px; display:block; }
+  .brand-title { font-size:1rem; font-weight:700; letter-spacing:-.02em; }
+  .brand-sub { font-size:.66rem; font-weight:500; letter-spacing:.04em; text-transform:uppercase; color:var(--text-muted); }
+  .topbar-spacer { flex:1; }
+  .segmented { display:inline-flex; padding:3px; background:var(--bg-glass);
+    border:1px solid var(--border-subtle); border-radius:999px; }
+  .seg-btn { border:none; background:transparent; padding:7px 16px; border-radius:999px;
+    font-size:.78rem; font-weight:600; color:var(--text-secondary); transition:all var(--tr-med); }
+  .seg-btn.active { background:linear-gradient(135deg, var(--accent-blue), rgba(99,102,241,.8));
+    color:#fff; box-shadow:var(--glow-blue); }
+  .icon-btn { width:40px; height:40px; display:inline-flex; align-items:center; justify-content:center;
+    background:var(--bg-glass); border:1px solid var(--border-subtle); border-radius:var(--radius-sm);
+    color:var(--text-secondary); font-size:1.1rem; transition:all var(--tr-fast); }
+  .icon-btn:hover { color:var(--text-primary); border-color:var(--border-glow); }
+
+  /* ===== LAYOUT / VIEWS ===== */
+  main { padding:24px; max-width:1600px; margin:0 auto; }
+  .view { display:none; animation:fadeIn var(--tr-slow); }
+  .view.active { display:block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .view-heading { font-size:1.5rem; font-weight:700; letter-spacing:-.02em; }
+  .view-intro { font-size:.85rem; color:var(--text-secondary); margin:6px 0 20px; max-width:900px; line-height:1.5; }
+
+  /* ===== GLASS CARD ===== */
+  .glass-card { background:var(--bg-card); backdrop-filter:blur(12px);
+    border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:20px;
+    position:relative; overflow:hidden; transition:all var(--tr-med); }
+  .glass-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(129,140,248,.3), transparent); }
+
+  /* ===== PHASE GRID (Executive view) ===== */
+  .phase-flow { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:18px; }
+  .phase-card { cursor:pointer; border-left:4px solid var(--phase-color, var(--accent-blue)); }
+  .phase-card:hover { transform:translateY(-2px); border-color:var(--border-glow); }
+  .phase-num { font-size:.66rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--text-muted); }
+  .phase-name { font-size:1rem; font-weight:700; margin:4px 0 8px; }
+  .phase-summary { font-size:.8rem; color:var(--text-secondary); line-height:1.5; }
+
+  /* ===== BADGES / DOTS ===== */
+  .badge { display:inline-flex; align-items:center; gap:5px; font-size:.6rem; padding:3px 8px;
+    border-radius:4px; font-weight:700; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; }
+  .badge-gateway { background:rgba(251,191,36,.15); color:var(--accent-amber); border:1px solid rgba(251,191,36,.3); }
+  .badge-output { background:rgba(52,211,153,.15); color:var(--accent-green); border:1px solid rgba(52,211,153,.3); }
+  .dept-dot { width:9px; height:9px; border-radius:50%; display:inline-block; flex:0 0 auto; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin:16px 0; font-size:.72rem; color:var(--text-secondary); }
+  .legend > span { display:inline-flex; align-items:center; gap:6px; }
+
+  /* ===== DETAIL LIST (Detail view) ===== */
+  .step-row { display:flex; align-items:center; gap:10px; padding:8px 0;
+    border-bottom:1px solid var(--border-subtle); font-size:.85rem; }
+  .step-row:last-child { border-bottom:none; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay { position:fixed; inset:0; z-index:200; display:none;
+    background:rgba(0,0,0,.55); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:24px; }
+  .modal-overlay.open { display:flex; }
+  .modal-container { width:min(720px, 100%); max-height:85vh; overflow:auto;
+    background:var(--bg-mid); border:1px solid var(--border-glow); border-radius:var(--radius-lg); }
+  .modal-header { display:flex; align-items:flex-start; justify-content:space-between;
+    padding:20px 24px; border-bottom:1px solid var(--border-subtle); }
+  .modal-title { font-size:1.15rem; font-weight:700; }
+  .modal-body { padding:20px 24px; }
+  .modal-section { margin-bottom:18px; }
+  .modal-section h4 { font-size:.72rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--text-muted); margin-bottom:8px; }
+  .modal-section p, .modal-section li { font-size:.86rem; color:var(--text-secondary); line-height:1.5; }
+  .modal-section ul { list-style:none; display:flex; flex-direction:column; gap:6px; }
+
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+  @media print {
+    .topbar { position:static; } .segmented, .icon-btn { display:none !important; }
+    .view { display:block !important; break-inside:avoid; margin-bottom:24px; }
+    body { background:#fff; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo-wrap"><img class="logo" src="https://example.com/logo.svg" alt="BRAND"
+      onerror="this.parentElement.textContent='BRAND';" /></span>
+    <div>
+      <div class="brand-title">TOPIC Map</div>
+      <div class="brand-sub">Workshop Artifact · v1.0.0</div>
+    </div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="segmented" role="tablist" aria-label="View mode">
+    <button class="seg-btn active" data-mode="exec" onclick="setMode('exec')">Executive</button>
+    <button class="seg-btn" data-mode="detail" onclick="setMode('detail')">Detail</button>
+  </div>
+  <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">◐</button>
+</header>
+
+<main>
+  <section class="view active" id="view-exec">
+    <h2 class="view-heading">Executive Landscape</h2>
+    <p class="view-intro">High-level phase flow. Click a phase for gateways, touchpoints, handovers and outputs.</p>
+    <div class="legend" id="legendExec"></div>
+    <div class="phase-flow" id="execFlow"></div>
+  </section>
+
+  <section class="view" id="view-detail">
+    <h2 class="view-heading">Step Detail</h2>
+    <p class="view-intro">Every step per phase with owning department, gateways and outputs.</p>
+    <div id="detailWrap" style="display:flex; flex-direction:column; gap:18px;"></div>
+  </section>
+</main>
+
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-container" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-header">
+      <div><div class="modal-title" id="modalTitle"></div></div>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   DATA MODEL — the ONLY thing to edit per workshop.
+   Every view renders from this. Department colors assigned once.
+   ============================================================ */
+const departments = {
+  sales:    { label: "Sales",        color: "var(--accent-cyan)" },
+  presales: { label: "Presales",     color: "var(--accent-violet)" },
+  delivery: { label: "Delivery",     color: "var(--accent-green)" },
+};
+
+const phases = [
+  {
+    num: 1, id: "lead", name: "Lead & Qualification", owner: "sales",
+    summary: "From first contact to qualified opportunity.",
+    steps: [
+      { label: "Inbound lead triage", dept: "sales" },
+      { label: "Discovery call", dept: "sales" },
+      { label: "Solution fit check", dept: "presales" },
+    ],
+    gateways: [{ label: "Qualified?", yes: "Proceed to scoping", no: "Nurture / close lost" }],
+    customer: ["Discovery call", "Fit-check workshop"],
+    handoffs: [{ to: "presales", what: "Qualified opportunity incl. notes" }],
+    outputs: ["Qualified opportunity", "Fit assessment"],
+  },
+  {
+    num: 2, id: "scope", name: "Scoping & Proposal", owner: "presales",
+    summary: "Requirements, estimate, and commercial proposal.",
+    steps: [
+      { label: "Requirements workshop", dept: "presales" },
+      { label: "Estimate & staffing plan", dept: "delivery" },
+      { label: "Proposal & review", dept: "sales" },
+    ],
+    gateways: [{ label: "Proposal accepted?", yes: "Contract & kickoff", no: "Revise or close" }],
+    customer: ["Requirements workshop", "Proposal presentation"],
+    handoffs: [{ to: "delivery", what: "Signed scope + estimate baseline" }],
+    outputs: ["Proposal", "Estimate baseline"],
+  },
+];
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const esc = s => String(s).replace(/[&<>"']/g, c =>
+  ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const deptColor = d => departments[d]?.color ?? "var(--accent-blue)";
+const deptLabel = d => departments[d]?.label ?? d;
+
+/* ============================================================
+   RENDERERS — generate everything from the data model
+   ============================================================ */
+function renderLegend(el) {
+  el.innerHTML = Object.entries(departments).map(([k, d]) =>
+    `<span><span class="dept-dot" style="background:${d.color}"></span>${esc(d.label)}</span>`).join("");
+}
+
+function renderExec() {
+  renderLegend(document.getElementById("legendExec"));
+  document.getElementById("execFlow").innerHTML = phases.map(p => `
+    <div class="glass-card phase-card" style="--phase-color:${deptColor(p.owner)}"
+         onclick="openPhase('${p.id}')" role="button" tabindex="0"
+         onkeydown="if(event.key==='Enter')openPhase('${p.id}')">
+      <div class="phase-num">Phase ${p.num} · ${esc(deptLabel(p.owner))}</div>
+      <div class="phase-name">${esc(p.name)}</div>
+      <div class="phase-summary">${esc(p.summary)}</div>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap;">
+        ${p.gateways.map(g => `<span class="badge badge-gateway">⬧ ${esc(g.label)}</span>`).join("")}
+        ${p.outputs.slice(0, 2).map(o => `<span class="badge badge-output">▸ ${esc(o)}</span>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+function renderDetail() {
+  document.getElementById("detailWrap").innerHTML = phases.map(p => `
+    <div class="glass-card">
+      <div class="phase-num">Phase ${p.num}</div>
+      <div class="phase-name" style="color:${deptColor(p.owner)}">${esc(p.name)}</div>
+      ${p.steps.map(s => `
+        <div class="step-row">
+          <span class="dept-dot" style="background:${deptColor(s.dept)}"></span>
+          <span style="flex:1">${esc(s.label)}</span>
+          <span style="font-size:.7rem;color:var(--text-muted)">${esc(deptLabel(s.dept))}</span>
+        </div>`).join("")}
+    </div>`).join("");
+}
+
+/* ============================================================
+   MODAL / MODE / THEME
+   ============================================================ */
+function openPhase(id) {
+  const p = phases.find(x => x.id === id); if (!p) return;
+  document.getElementById("modalTitle").textContent = `Phase ${p.num} — ${p.name}`;
+  const section = (title, items) => items?.length
+    ? `<div class="modal-section"><h4>${title}</h4><ul>${items.map(i => `<li>${i}</li>`).join("")}</ul></div>` : "";
+  document.getElementById("modalBody").innerHTML =
+    `<div class="modal-section"><p>${esc(p.summary)}</p></div>` +
+    section("Steps", p.steps.map(s =>
+      `<span class="dept-dot" style="background:${deptColor(s.dept)};margin-right:6px"></span>${esc(s.label)}`)) +
+    section("Decision Gateways", p.gateways.map(g =>
+      `<strong>${esc(g.label)}</strong> — Yes: ${esc(g.yes)} · No: ${esc(g.no)}`)) +
+    section("Customer Touchpoints", p.customer.map(esc)) +
+    section("Handovers", p.handoffs.map(h => `→ <strong>${esc(deptLabel(h.to))}</strong>: ${esc(h.what)}`)) +
+    section("Outputs", p.outputs.map(esc));
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+
+function setMode(mode) {
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + mode));
+}
+function toggleTheme() {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+}
+
+/* INIT */
+renderExec();
+renderDetail();
+</script>
+</body>
+</html>
